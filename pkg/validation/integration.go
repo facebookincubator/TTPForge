@@ -20,7 +20,6 @@ THE SOFTWARE.
 package validation
 
 import (
-	"bytes"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -95,8 +94,7 @@ func renderTemplatedTTPForValidation(ttpStr string, rp blocks.RenderParameters) 
 		return nil, fmt.Errorf("failed to parse template: %w", err)
 	}
 
-	var result bytes.Buffer
-	err = tmpl.Execute(&result, rp)
+	rendered, err := blocks.ExecuteTTPTemplate(tmpl, rp)
 	if err != nil {
 		logging.L().Warnf("Template execution failed (this may be expected if args are not provided): %v", err)
 		// Fallback to parsing raw YAML
@@ -108,10 +106,10 @@ func renderTemplatedTTPForValidation(ttpStr string, rp blocks.RenderParameters) 
 		return &ttp, nil
 	}
 
-	logging.L().Debugf("Rendered YAML:\n%s", result.String())
+	logging.L().Debugf("Rendered YAML:\n%s", string(rendered))
 
 	var ttp blocks.TTP
-	err = yaml.Unmarshal(result.Bytes(), &ttp)
+	err = yaml.Unmarshal(rendered, &ttp)
 	if err != nil {
 		return nil, fmt.Errorf("YAML unmarshal failed: %w", err)
 	}

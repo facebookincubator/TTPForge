@@ -20,7 +20,6 @@ THE SOFTWARE.
 package blocks
 
 import (
-	"bytes"
 	"fmt"
 	"io"
 	"io/fs"
@@ -66,19 +65,18 @@ func RenderTemplatedTTP(ttpStr string, rp RenderParameters) (*TTP, error) {
 		return nil, err
 	}
 
-	var result bytes.Buffer
-	err = tmpl.Execute(&result, rp)
+	rendered, err := ExecuteTTPTemplate(tmpl, rp)
 	if err != nil {
 		return nil, err
 	}
 
 	var ttp TTP
-	err = yaml.Unmarshal(result.Bytes(), &ttp)
+	err = yaml.Unmarshal(rendered, &ttp)
 	if err != nil {
 		// important - errors from template rendering are often
 		// opaque so we need to log the real thing
 		logging.L().Errorf("failed to decode TTP YAML - received error: %v", err)
-		logging.L().Error("inspect the rendered TTP below (with all templates such as `{{.Args.foo}}` expanded):\n", result.String())
+		logging.L().Error("inspect the rendered TTP below (with all templates such as `{{.Args.foo}}` expanded):\n", string(rendered))
 		logging.DividerThin()
 		return nil, err
 	}
