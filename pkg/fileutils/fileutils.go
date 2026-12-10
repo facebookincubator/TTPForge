@@ -22,6 +22,7 @@ package fileutils
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -43,8 +44,8 @@ func ResolveSymlinksInPath(absPath string) (string, error) {
 			}
 
 			// Rebuild the full path with resolved base and non-existing parts
-			for i := len(nonExistingParts) - 1; i >= 0; i-- {
-				resolved = filepath.Join(resolved, nonExistingParts[i])
+			for _, nonExistingPart := range slices.Backward(nonExistingParts) {
+				resolved = filepath.Join(resolved, nonExistingPart)
 			}
 			return resolved, nil
 		}
